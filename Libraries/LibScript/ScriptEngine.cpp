@@ -117,6 +117,7 @@ Core::Result<void> ScriptEngine::on_attach()
     TR_INFO(SCRIPT_SYSTEM, "Initialized script engine");
 
     event_dispatcher.handlers<World::SceneStartSimulationEvent>().connect<&ScriptEngine::on_runime_start>(this);
+    event_dispatcher.handlers<World::SceneUpdateEvent>().connect<&ScriptEngine::on_runtime_update>(this);
 
     return { };
 }
@@ -399,6 +400,7 @@ void ScriptEngine::on_runime_start(World::SceneStartSimulationEvent& event)
 {
     // TR_PROFILE_FUNCTION();
     auto script_components_view = event.scene_context()->entities_with<ScriptComponent>();
+
     for (auto e : script_components_view) {
         World::Entity entity(e, event.scene_context().data());
         Core::Shared<ScriptInstance> instance = script_instance(entity);
@@ -407,12 +409,24 @@ void ScriptEngine::on_runime_start(World::SceneStartSimulationEvent& event)
     }
 }
 
-void ScriptEngine::on_runtime_update(World::Entity entity, float deltaTime)
+void ScriptEngine::on_runtime_update(World::SceneUpdateEvent& event)
 {
     // TR_PROFILE_FUNCTION();
-    Core::Shared<ScriptInstance> instance = script_instance(entity);
+    // NOTE: for now we dont have script components that we want to run outside of
+    // the simulated scene, this may change in the future.
+    // for example: Unity has script components that can get called inside the editor,
+    // while the scene is not running
+    if (!event.scene_context()->playing()) {
+        return;
+    }
 
-    instance->invoke_update(deltaTime);
+    auto script_components_view = event.scene_context()->entities_with<ScriptComponent>();
+
+    for (auto e : script_components_view) {
+        World::Entity entity(e, event.scene_context().data());
+        Core::Shared<ScriptInstance> instance = script_instance(entity);
+        instance->invoke_update(event.frame_time().delta_time());
+    }
 }
 
 // void ScriptEngine::OnPhysicsBeginContact(Entity collider, Entity collidee)

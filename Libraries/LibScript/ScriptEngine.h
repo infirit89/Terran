@@ -117,7 +117,7 @@ public:
 
 private:
     void on_runime_start(World::SceneStartSimulationEvent&);
-    void on_runtime_update(World::Entity entity, float deltaTime);
+    void on_runtime_update(World::SceneUpdateEvent&);
 
     void create_assembly_load_context();
     bool load_core_assembly();

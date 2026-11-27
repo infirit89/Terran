@@ -25,6 +25,11 @@ namespace Terran
 			Log.Trace("test");
         }
 
+        protected override void Update(float deltaTime)
+        {
+            Log.Trace("update");
+        }
+
         void T2(int a)
 		{
 			Console.WriteLine("a a a a a  a a a a aa ");

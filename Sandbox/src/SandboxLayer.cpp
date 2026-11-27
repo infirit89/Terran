@@ -64,6 +64,7 @@ SandboxLayer::SandboxLayer(Terran::Core::EventDispatcher& event_dispatcher,
 Core::Result<void> SandboxLayer::on_attach()
 {
     auto scene = m_scene_system->create_empty_scene();
+    m_scene_system->set_current_scene(scene);
     auto entity = scene->create_entity("Test");
     entity.add_component<Terran::Script::ScriptComponent>()
         .ModuleName
@@ -80,6 +81,7 @@ Core::Result<void> SandboxLayer::on_dettach()
 
 void SandboxLayer::update(Terran::Core::Time& time)
 {
+    m_scene_system->current_scene()->update(time);
 }
 
 void SandboxLayer::imgui_render()
