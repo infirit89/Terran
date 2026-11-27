@@ -5,6 +5,7 @@
 #include <LibCore/Base.h>
 #include <LibCore/Event.h>
 #include <LibCore/RefPtr.h>
+#include <LibCore/Time.h>
 #include <LibCore/WeakRef.h>
 
 namespace Terran::World {
@@ -49,7 +50,41 @@ private:
 
 class SceneStopSimulationEvent {
 public:
-    SceneStopSimulationEvent() = default;
+    SceneStopSimulationEvent(Core::RefPtr<Scene> const& scene_context)
+        : m_scene_context(scene_context)
+    {
+    }
+
+    Core::RefPtr<Scene> scene_context() const
+    {
+        return m_scene_context;
+    }
+
+private:
+    Core::RefPtr<Scene> m_scene_context;
+};
+
+class SceneUpdateEvent {
+public:
+    SceneUpdateEvent(Core::RefPtr<Scene> const& scene_context, Core::Time frame_time)
+        : m_scene_context(scene_context)
+        , m_frame_time(frame_time)
+    {
+    }
+
+    Core::RefPtr<Scene> scene_context() const
+    {
+        return m_scene_context;
+    }
+
+    Core::Time const& frame_time() const
+    {
+        return m_frame_time;
+    }
+
+private:
+    Core::RefPtr<Scene> m_scene_context;
+    Core::Time m_frame_time;
 };
 
 }

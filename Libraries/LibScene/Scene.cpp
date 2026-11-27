@@ -132,12 +132,16 @@ void Scene::stop_runtime()
 
     m_is_playing = false;
 
-    SceneStopSimulationEvent stop_simulation_event;
+    SceneStopSimulationEvent stop_simulation_event(this);
     m_event_dispatcher.trigger(stop_simulation_event);
 }
 
-void Scene::update(Terran::Core::Time)
+void Scene::update(Terran::Core::Time frame_time)
 {
+    // NOTE: the order of systems that get updated is based on their
+    // registration order
+    SceneUpdateEvent update_event(this, frame_time);
+    m_event_dispatcher.trigger(update_event);
     update_transform_hierarchy();
 }
 
