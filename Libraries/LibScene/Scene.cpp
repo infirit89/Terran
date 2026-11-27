@@ -121,7 +121,7 @@ void Scene::start_runtime()
 
     m_is_playing = true;
 
-    SceneStartSimulationEvent start_simulation_event;
+    SceneStartSimulationEvent start_simulation_event(this);
     m_event_dispatcher.trigger(start_simulation_event);
 }
 
@@ -146,7 +146,7 @@ Entity Scene::find_entity(Core::UUID const& uuid)
     if (m_entity_map.contains(uuid))
         return Entity(m_entity_map.at(uuid), this);
 
-    return {};
+    return { };
 }
 
 Entity Scene::find_entity(std::string_view name)
@@ -159,7 +159,7 @@ Entity Scene::find_entity(std::string_view name)
             return entity;
     }
 
-    return {};
+    return { };
 }
 
 Entity Scene::duplicate_entity(Entity source_entity, Entity parent)
