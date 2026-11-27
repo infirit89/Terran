@@ -69,7 +69,7 @@ Core::Result<void> SandboxLayer::on_attach()
         .ModuleName
         = "Terran.Test";
     auto scriptInstance = m_script_system->create_script_instance(entity);
-    m_script_system->on_start(entity);
+    scene->start_runtime();
     return {};
 }
 

@@ -18,6 +18,7 @@
 
 #include <LibScene/Components.h>
 #include <LibScene/Entity.h>
+#include <LibScene/SceneEvent.h>
 #include <LibScene/SceneManager.h>
 // #include "Project/Project.h"
 
@@ -114,6 +115,8 @@ Core::Result<void> ScriptEngine::on_attach()
 
     load_core_assembly();
     TR_INFO(SCRIPT_SYSTEM, "Initialized script engine");
+
+    event_dispatcher.handlers<World::SceneStartSimulationEvent>().connect<&ScriptEngine::on_runime_start>(this);
 
     return { };
 }
@@ -392,15 +395,19 @@ void ScriptEngine::destroy_script_instance(World::Entity entity)
     }
 }
 
-void ScriptEngine::on_start(World::Entity entity)
+void ScriptEngine::on_runime_start(World::SceneStartSimulationEvent& event)
 {
     // TR_PROFILE_FUNCTION();
-    Core::Shared<ScriptInstance> instance = script_instance(entity);
+    auto script_components_view = event.scene_context()->entities_with<ScriptComponent>();
+    for (auto e : script_components_view) {
+        World::Entity entity(e, event.scene_context().data());
+        Core::Shared<ScriptInstance> instance = script_instance(entity);
 
-    instance->invoke_init();
+        instance->invoke_init();
+    }
 }
 
-void ScriptEngine::on_update(World::Entity entity, float deltaTime)
+void ScriptEngine::on_runtime_update(World::Entity entity, float deltaTime)
 {
     // TR_PROFILE_FUNCTION();
     Core::Shared<ScriptInstance> instance = script_instance(entity);

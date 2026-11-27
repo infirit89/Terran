@@ -14,6 +14,7 @@
 #include <LibCore/UUID.h>
 
 #include <LibScene/SceneManager.h>
+#include <LibScene/SceneEvent.h>
 
 #include <LibCore/Unique.h>
 #include <LibScene/Entity.h>
@@ -70,8 +71,6 @@ public:
     Core::Shared<ScriptInstance> create_script_instance(World::Entity entity);
     void destroy_script_instance(World::Entity entity);
 
-    void on_start(World::Entity entity);
-    void on_update(World::Entity entity, float deltaTime);
     bool is_type_scriptable(Coral::Type& type);
 
     template<typename TComponent>
@@ -100,10 +99,6 @@ public:
             });
     }
 
-    // static void OnPhysicsBeginContact(Entity collider, Entity collidee);
-    // static void OnPhysicsEndContact(Entity collider, Entity collidee);
-    // static void OnPhysicsUpdate(Entity entity);
-
     void const* create_entity_type_instance(Core::UUID const& id);
 
     int32_t entity_id_field_handle() const
@@ -121,6 +116,9 @@ public:
     }
 
 private:
+    void on_runime_start(World::SceneStartSimulationEvent&);
+    void on_runtime_update(World::Entity entity, float deltaTime);
+
     void create_assembly_load_context();
     bool load_core_assembly();
     bool intialize_type_map();
