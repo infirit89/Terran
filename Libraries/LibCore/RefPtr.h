@@ -3,6 +3,7 @@
 #include "DefaultDelete.h"
 #include "RefCounted.h"
 #include "Unique.h"
+#include "Memory.h"
 
 #include <cstddef>
 #include <type_traits>

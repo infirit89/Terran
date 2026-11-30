@@ -12,6 +12,7 @@ files {
 externalincludedirs {
     "%{wks.location}/Libraries",
     "%{Dependencies.spdlog.include}",
+    "%{Dependencies.tracy.include}",
     "../../vendor/gtest/googletest/include/",
 }
 
@@ -20,6 +21,10 @@ links {
     "yaml-cpp",
     "googletest",
 }
+
+if ENABLE_PROFILING then
+    defines { "TR_ENABLE_PROFILING" }
+end
 
 filter { "configurations:Debug" }
 runtime "Debug"
@@ -31,6 +36,7 @@ filter {}
 filter { "configurations:Release" }
 runtime "Release"
 defines { "TERRAN_TESTING_RELEASE" }
+defines "TR_RELEASE"
 
 filter { "system:macosx" }
 architecture "ARM64"
@@ -38,4 +44,11 @@ architecture "ARM64"
 libdirs { "/usr/local/lib" }
 links {
     "CoreFoundation.framework", -- no path needed for system frameworks
+}
+
+filter { "system:linux" }
+architecture "x86_64"
+libdirs { "/usr/local/lib" }
+links {
+    "uuid"
 }

@@ -4,6 +4,17 @@ require "dependecies"
 
 workspace "Terran"
 
+newoption {
+    trigger = "performance-profiling",
+    value = "on",
+    description = "Whether performance profiling is turned on",
+    allowed = {
+        { "on" },
+        { "off" },
+    },
+    default = "on",
+}
+
 --  NOTE: for now setting the startproj to be Sandbox only for the rework
 startproject "Sandbox"
 
@@ -12,33 +23,37 @@ configurations {
     "Release",
 }
 
-flags {
-    "MultiProcessorCompile",
+defines {
+    "TRACY_ENABLE",
+    "TRACY_ON_DEMAND",
+    "TRACY_CALLSTACK=10",
 }
 
+multiprocessorcompile "On"
+
 outputdir = "%{cfg.buildcfg}-%{cfg.system}-%{cfg.architecture}"
+ENABLE_PROFILING = _OPTIONS["performance-profiling"] == "on"
 
 group "Dependencies"
-include "vendor/GLFW"
-include "TerranEngine/vendor/ImGui"
-include "TerranEngine/vendor/GLAD"
-include "TerranEngine/vendor/msdf-atlas-gen"
-include "TerranEngine/vendor/msdf-atlas-gen/msdfgen"
-include "TerranEngine/vendor/msdf-atlas-gen/msdfgen/Freetype"
-include "TerranEngine/vendor/Box2D"
+include "vendor/glfw"
+-- include "TerranEngine/vendor/ImGui"
+-- include "TerranEngine/vendor/GLAD"
+-- include "TerranEngine/vendor/msdf-atlas-gen"
+-- include "TerranEngine/vendor/msdf-atlas-gen/msdfgen"
+-- include "TerranEngine/vendor/msdf-atlas-gen/msdfgen/freetype"
+-- include "TerranEngine/vendor/Box2D"
 -- include "TerranEngine/vendor/Optick" Think about replacing with Tracy
 include "vendor/yaml-cpp"
+include "vendor/tracy"
 include "vendor/gtest/googletest"
-include "TerranEngine/vendor/Coral/Coral.Native"
+include "vendor/Coral/Coral.Native"
 
-group "Core"
+group "Libraries"
 include "Libraries/LibMain"
 include "Libraries/LibCore"
 include "Libraries/LibAsset"
 include "Libraries/LibScene"
-include "TerranEngine"
-
-group "Graphics"
+include "Libraries/LibScript"
 include "Libraries/LibWindow"
 
 group "Tools"
@@ -49,7 +64,3 @@ group "Tools"
 group "Runtime"
 include "Sandbox"
 
-group "Tests"
-include "Tests/LibCore"
-include "Tests/LibScene"
-include "Tests/LibAsset"

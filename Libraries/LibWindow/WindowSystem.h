@@ -23,7 +23,7 @@ public:
 
     virtual Core::Result<void> on_attach() override;
     virtual Core::Result<void> on_dettach() override;
-    virtual void update(Core::Time& time) override;
+    virtual void post_update() override;
 
     Core::UUID create(WindowData const& data)
     {
@@ -32,7 +32,7 @@ public:
         return id;
     }
 
-    constexpr Core::Unique<Window> const& window(Core::UUID const& id) const
+    Core::Unique<Window> const& window(Core::UUID const& id) const
     {
         return m_windows.at(id);
     }

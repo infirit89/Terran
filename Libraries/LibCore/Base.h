@@ -5,7 +5,10 @@
  */
 #pragma once
 
+#include "Memory.h"
+
 #include <memory>
+
 /**
  * @ingroup LibCore
  * @brief Binds a member function to the current instance.
