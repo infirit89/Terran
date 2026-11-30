@@ -21,6 +21,7 @@ externalincludedirs {
     "%{Dependencies.spdlog.include}",
     "%{Dependencies.glm.include}",
     "%{Dependencies.yaml.include}",
+    "%{Dependencies.tracy.include}",
 }
 
 linkoptions {

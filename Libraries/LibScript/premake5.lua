@@ -25,6 +25,7 @@ externalincludedirs {
     "%{Dependencies.yaml.include}",
     "%{Dependencies.entt.include}",
     "%{Dependencies.coral.include}",
+    "%{Dependencies.tracy.include}",
 }
 
 linkoptions {

@@ -22,6 +22,7 @@ externalincludedirs {
     "%{Dependencies.glm.include}",
     "%{Dependencies.yaml.include}",
     "%{Dependencies.glfw.include}",
+    "%{Dependencies.tracy.include}",
 }
 
 linkoptions {

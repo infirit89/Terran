@@ -11,6 +11,7 @@ objdir("%{prj.location}/bin-int/" .. outputdir)
 files {
     "**.h",
     "**.cpp",
+    "**.inl",
 
     "vendor/glm/glm/**.hpp",
     "vendor/glm/glm/**.inl",
@@ -22,6 +23,7 @@ externalincludedirs {
     "%{Dependencies.glm.include}",
     "%{Dependencies.yaml.include}",
     "%{Dependencies.entt.include}",
+    "%{Dependencies.tracy.include}",
 }
 
 linkoptions {

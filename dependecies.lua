@@ -25,6 +25,10 @@ Dependencies = {
     script_core = {
         link = "%{wks.location}/Terran.Core/Build/%{cfg.buildcfg}/",
     },
+    tracy = {
+        include = "%{wks.location}/vendor/tracy/tracy/public",
+        link = "tracy"
+    }
 }
 IncludeDirectories = {}
 

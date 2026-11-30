@@ -7,6 +7,7 @@
 
 #include "Base.h"
 #include "Delegate.h"
+#include "Profiler.h"
 
 #include <deque>
 #include <memory>
@@ -64,6 +65,7 @@ public:
     template<auto TFunction>
     void connect()
     {
+        TR_PROFILE_FUNC();
         event_listener_type listener;
         listener.template connect<TFunction>();
         m_listeners.push_back(std::move(listener));
@@ -83,6 +85,7 @@ public:
     template<auto TFunction, typename Type>
     void connect(Type instance)
     {
+        TR_PROFILE_FUNC();
         event_listener_type listener;
         listener.template connect<TFunction, Type>(instance);
         m_listeners.push_back(std::move(listener));
@@ -95,6 +98,7 @@ public:
      */
     void enqueue(TEvent const& event)
     {
+        TR_PROFILE_FUNC();
         m_event_queue.push_back(event);
     }
 
@@ -105,6 +109,7 @@ public:
      */
     void trigger(TEvent& event)
     {
+        TR_PROFILE_FUNC();
         for (auto const& listener : m_listeners) {
             listener(event);
         }
@@ -117,6 +122,7 @@ public:
      */
     void publish() override
     {
+        TR_PROFILE_FUNC();
         while (!m_event_queue.empty()) {
             TEvent& event = m_event_queue.front();
             trigger(event);
@@ -155,6 +161,7 @@ public:
     template<Event TEvent>
     [[nodiscard]] handler_type<TEvent>& handlers()
     {
+        TR_PROFILE_FUNC();
         auto& event_handler_base = m_handlers[typeid(TEvent)];
         if (!event_handler_base) {
             event_handler_base = CreateShared<EventHandler<TEvent>>();
@@ -170,6 +177,7 @@ public:
      */
     template<Event TEvent>
     void trigger(TEvent& event) {
+        TR_PROFILE_FUNC();
        handler_type<TEvent>& handler = handlers<TEvent>();
         handler.trigger(event);
     }

@@ -14,6 +14,7 @@ externalincludedirs {
     "%{Dependencies.spdlog.include}",
     "%{Dependencies.glm.include}",
     "%{Dependencies.yaml.include}",
+    "%{Dependencies.tracy.include}",
     "../../vendor/gtest/googletest/include/",
 }
 
@@ -34,6 +35,7 @@ filter {}
 filter { "configurations:Release" }
 runtime "Release"
 defines { "TERRAN_TESTING_RELEASE" }
+defines "TR_RELEASE"
 
 filter { "system:macosx" }
 architecture "ARM64"

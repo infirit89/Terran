@@ -3,6 +3,7 @@
 #include "LibCore/Log.h"
 #include "LibScene/Components.h"
 
+#include <LibCore/Memory.h>
 #include <LibCore/Base.h>
 #include <LibCore/Delegate.h>
 #include <LibCore/Event.h>

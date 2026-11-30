@@ -32,7 +32,11 @@ public:
         };
         Terran::Script::ScriptEngineOptions options {
             .script_directory = "Resources/Scripts",
+            #ifdef TR_DEBUG
             .build_configuration = Terran::Script::ScriptEngineOptions::BuildConfiguration::Debug,
+            #elif defined(TR_RELEASE)
+            .build_configuration = Terran::Script::ScriptEngineOptions::BuildConfiguration::Release,
+            #endif
             .assemblies = assemblies,
         };
         auto script_system_res = layer_stack().push<Terran::Script::ScriptEngine>(layer_stack().get<Terran::World::SceneManager>(), options);

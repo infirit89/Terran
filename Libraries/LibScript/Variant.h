@@ -2,6 +2,7 @@
 
 #include <LibCore/UUID.h>
 #include <LibScene/Entity.h>
+#include <LibScene/Scene.h>
 
 #include <glm/glm.hpp>
 

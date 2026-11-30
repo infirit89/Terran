@@ -7,6 +7,7 @@
 #include <LibCore/Event.h>
 #include <LibCore/Layer.h>
 #include <LibCore/Log.h>
+#include <LibCore/Profiler.h>
 #include <LibCore/Result.h>
 #include <LibCore/Time.h>
 
@@ -86,8 +87,9 @@ Core::Result<void> WindowSystem::on_dettach()
     return {};
 }
 
-void WindowSystem::update(Core::Time&)
+void WindowSystem::post_update()
 {
+    TR_PROFILE_FUNC();
     for (auto& [id, window] : m_windows) {
         window->swap_buffers();
         window->poll_events();

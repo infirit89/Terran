@@ -8,6 +8,7 @@
 #include <LibCore/Math.h>
 #include <LibCore/Time.h>
 #include <LibCore/UUID.h>
+#include <LibCore/Profiler.h>
 
 #include <LibAsset/Asset.h>
 
@@ -138,6 +139,7 @@ void Scene::stop_runtime()
 
 void Scene::update(Terran::Core::Time frame_time)
 {
+    TR_PROFILE_FUNC();
     // NOTE: the order of systems that get updated is based on their
     // registration order
     SceneUpdateEvent update_event(this, frame_time);

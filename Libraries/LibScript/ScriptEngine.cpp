@@ -15,6 +15,7 @@
 #include <LibCore/Result.h>
 #include <LibCore/UUID.h>
 #include <LibCore/Unique.h>
+#include <LibCore/Profiler.h>
 
 #include <LibScene/Components.h>
 #include <LibScene/Entity.h>
@@ -411,6 +412,7 @@ void ScriptEngine::on_runime_start(World::SceneStartSimulationEvent& event)
 
 void ScriptEngine::on_runtime_update(World::SceneUpdateEvent& event)
 {
+    TR_PROFILE_FUNC();
     // TR_PROFILE_FUNCTION();
     // NOTE: for now we dont have script components that we want to run outside of
     // the simulated scene, this may change in the future.

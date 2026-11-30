@@ -17,6 +17,7 @@
 #include <LibCore/Time.h>
 #include <LibCore/UUID.h>
 #include <LibCore/WeakRef.h>
+#include <LibCore/Profiler.h>
 
 #include <chrono>
 #include <cstdint>
@@ -170,12 +171,13 @@ public:
 
     Core::Result<void, AssetRemoveError> remove_asset(Core::UUID const& handle, RemoveAssetImmediately remove_immediately = RemoveAssetImmediately::Yes, RemoveAssetMetadata remove_metadata = RemoveAssetMetadata::Yes);
 
-    constexpr bool is_asset_loaded(AssetId const& id) const
+    bool is_asset_loaded(AssetId const& id) const
     {
         return m_loaded_assets.contains(id);
     }
 
-    virtual void update(Core::Time& time) override {
+    virtual void update(Core::Time&) override {
+        TR_PROFILE_FUNC();
         purge_stale();
         gc_sweep();
     }
@@ -191,7 +193,7 @@ private:
 
     template<typename TAsset>
     requires(std::is_base_of_v<Asset, TAsset>)
-    inline Core::RefPtr<TAsset> loaded_asset_by_id(AssetId const& id)
+    Core::RefPtr<TAsset> loaded_asset_by_id(AssetId const& id)
     {
         return Core::dynamic_pointer_cast<TAsset>(m_loaded_assets.at(id).data.lock());
     }

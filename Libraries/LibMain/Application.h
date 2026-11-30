@@ -10,10 +10,12 @@
  */
 #pragma once
 
+#include <LibCore/Memory.h>
 #include "LibCore/Event.h"
 #include "LibCore/Layer.h"
 #include "LibCore/LayerStack.h"
 #include "LibCore/Result.h"
+
 #include <functional>
 #include <span>
 #include <string_view>
@@ -153,7 +155,6 @@ private:
     static Application* m_Instance;
     Core::LayerStack m_LayerStack;
 
-    bool m_Minimized = false;
     bool m_Running = false;
 
     friend int ::main(int argc, char** argv);

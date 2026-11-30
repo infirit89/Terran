@@ -25,6 +25,7 @@ externalincludedirs {
     "%{IncludeDirectories.optick}",
     "%{Dependencies.yaml.include}",
     "%{Dependencies.coral.include}",
+    "%{Dependencies.tracy.include}",
     "%{wks.location}/TerranEditor/vendor/FontAwesome",
 }
 
@@ -39,6 +40,8 @@ links {
 
 defines {
     "_CRT_SECURE_NO_WARNINGS",
+    "TR_SANDBOX",
+    "TR_PROFILE_TRACY",
 }
 
 CopyCommands = {}
@@ -109,6 +112,7 @@ links {
     -- "Box2D",
     "yaml-cpp",
     "Coral.Native",
+    "Tracy",
     -- "msdfgen",
     -- "freetype",
 }
@@ -120,9 +124,6 @@ postbuildcommands {
     "%{CopyCommands.coral}",
 }
 
-filter ""
-defines "TR_SANDBOX"
-
 filter "configurations:Debug"
 defines "TR_DEBUG"
 runtime "Debug"
@@ -132,5 +133,3 @@ filter "configurations:Release"
 defines "TR_RELEASE"
 runtime "Release"
 optimize "on"
-
--- todo: copy in release mode

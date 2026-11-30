@@ -38,6 +38,13 @@ public:
      */
     virtual void update(Time& time) { }
 
+    /**
+     * @brief Called every update cycle, after the update method
+     *
+     * @param time The timestep from the previous update
+     */
+    virtual void post_update() { }
+
     virtual void imgui_render() { }
 
     // NOTE: maybe make on attach and on dettach to just be the constructor and destructor??

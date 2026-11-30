@@ -18,5 +18,5 @@
             TR_DEBUGBREAK();                    \
         }
 #elif defined(TR_RELEASE)
-#    define TR_ASSERT(condition, ...)
+#    define TR_ASSERT(condition, ...) do { } while(false)
 #endif
