@@ -81,7 +81,7 @@ void ScriptInstance::field_array_value_internal(ScriptArray const& array, void* 
 }
 
 template<>
-void ScriptInstance::SetFieldValue<std::string>(int32_t fieldHandle, std::string const& value) const
+void ScriptInstance::set_field_value<std::string>(int32_t fieldHandle, std::string const& value) const
 {
     Coral::String string = Coral::String::New(value);
     set_field_value_internal(fieldHandle, &string);
@@ -89,7 +89,7 @@ void ScriptInstance::SetFieldValue<std::string>(int32_t fieldHandle, std::string
 }
 
 template<>
-void ScriptInstance::SetFieldValue<Core::UUID>(int32_t fieldHandle, Core::UUID const& value) const
+void ScriptInstance::set_field_value<Core::UUID>(int32_t fieldHandle, Core::UUID const& value) const
 {
     Coral::ManagedObject object = m_context;
     Coral::ManagedObject entityObject = m_script_engine->create_entity_type_instance(value);
@@ -107,7 +107,7 @@ void ScriptInstance::SetFieldValue<Core::UUID>(int32_t fieldHandle, Core::UUID c
 }
 
 template<>
-void ScriptInstance::SetFieldValue<Utils::Variant>(int32_t fieldHandle, Utils::Variant const& value) const
+void ScriptInstance::set_field_value<Utils::Variant>(int32_t fieldHandle, Utils::Variant const& value) const
 {
     Coral::ManagedObject object = m_context;
     switch (value.GetType()) {
@@ -157,10 +157,10 @@ void ScriptInstance::SetFieldValue<Utils::Variant>(int32_t fieldHandle, Utils::V
         object.SetFieldValueByHandle<glm::vec4>(fieldHandle, value);
         return;
     case Utils::Variant::Type::String:
-        SetFieldValue<std::string>(fieldHandle, value);
+        set_field_value<std::string>(fieldHandle, value);
         return;
     case Utils::Variant::Type::UUID:
-        SetFieldValue<Core::UUID>(fieldHandle, value);
+        set_field_value<Core::UUID>(fieldHandle, value);
         return;
     default:;
     }
@@ -169,7 +169,7 @@ void ScriptInstance::SetFieldValue<Utils::Variant>(int32_t fieldHandle, Utils::V
 }
 
 template<>
-std::string ScriptInstance::GetFieldValue<std::string>(int32_t fieldHandle) const
+std::string ScriptInstance::field_value<std::string>(int32_t fieldHandle) const
 {
     // TR_PROFILE_FUNCTION();
     Coral::String string;
@@ -180,7 +180,7 @@ std::string ScriptInstance::GetFieldValue<std::string>(int32_t fieldHandle) cons
 }
 
 template<>
-Core::UUID ScriptInstance::GetFieldValue<Core::UUID>(int32_t fieldHandle) const
+Core::UUID ScriptInstance::field_value<Core::UUID>(int32_t fieldHandle) const
 {
     // TR_PROFILE_FUNCTION();
     Coral::ManagedObject object = m_context;
@@ -203,7 +203,7 @@ Core::UUID ScriptInstance::GetFieldValue<Core::UUID>(int32_t fieldHandle) const
 }
 
 template<>
-Utils::Variant ScriptInstance::GetFieldValue<Utils::Variant>(int32_t fieldHandle) const
+Utils::Variant ScriptInstance::field_value<Utils::Variant>(int32_t fieldHandle) const
 {
     Coral::ManagedObject object = m_context;
     switch (m_fields.at(fieldHandle).Type) {
@@ -238,9 +238,9 @@ Utils::Variant ScriptInstance::GetFieldValue<Utils::Variant>(int32_t fieldHandle
     case ScriptFieldType::Color:
         return object.GetFieldValueByHandle<glm::vec4>(fieldHandle);
     case ScriptFieldType::String:
-        return GetFieldValue<std::string>(fieldHandle);
+        return field_value<std::string>(fieldHandle);
     case ScriptFieldType::Entity:
-        return GetFieldValue<Core::UUID>(fieldHandle);
+        return field_value<Core::UUID>(fieldHandle);
     default:;
     }
 
@@ -249,7 +249,7 @@ Utils::Variant ScriptInstance::GetFieldValue<Utils::Variant>(int32_t fieldHandle
 }
 
 template<>
-void ScriptInstance::SetFieldArrayValue<std::string>(ScriptArray const& array, std::string const& value, int32_t const* indices, size_t indicesSize)
+void ScriptInstance::set_array_field_value<std::string>(ScriptArray const& array, std::string const& value, int32_t const* indices, size_t indicesSize)
 {
     Coral::String string = Coral::String::New(value);
     set_field_array_value_internal(array, &string, indices, indicesSize);
@@ -257,7 +257,7 @@ void ScriptInstance::SetFieldArrayValue<std::string>(ScriptArray const& array, s
 }
 
 template<>
-void ScriptInstance::SetFieldArrayValue(ScriptArray const& array, Core::UUID const& value, int32_t const* indices, size_t indicesSize)
+void ScriptInstance::set_array_field_value(ScriptArray const& array, Core::UUID const& value, int32_t const* indices, size_t indicesSize)
 {
     Coral::ManagedArray managedArray(array.Handle, array.Rank);
     Coral::ManagedObject entityObject = m_script_engine->create_entity_type_instance(value);
@@ -265,7 +265,7 @@ void ScriptInstance::SetFieldArrayValue(ScriptArray const& array, Core::UUID con
 }
 
 template<>
-void ScriptInstance::SetFieldArrayValue<Utils::Variant>(ScriptArray const& array, Utils::Variant const& value, int32_t const* indices, size_t indicesSize)
+void ScriptInstance::set_array_field_value<Utils::Variant>(ScriptArray const& array, Utils::Variant const& value, int32_t const* indices, size_t indicesSize)
 {
     Coral::ManagedArray managedArray(array.Handle, array.Rank);
     switch (value.GetType()) {
@@ -315,10 +315,10 @@ void ScriptInstance::SetFieldArrayValue<Utils::Variant>(ScriptArray const& array
         managedArray.SetValue<glm::vec4>(indices, static_cast<int32_t>(indicesSize), value);
         return;
     case Utils::Variant::Type::String:
-        SetFieldArrayValue<std::string>(array, value, indices, static_cast<int32_t>(indicesSize));
+        set_array_field_value<std::string>(array, value, indices, static_cast<int32_t>(indicesSize));
         return;
     case Utils::Variant::Type::UUID:
-        SetFieldArrayValue<Core::UUID>(array, value, indices, static_cast<int32_t>(indicesSize));
+        set_array_field_value<Core::UUID>(array, value, indices, static_cast<int32_t>(indicesSize));
         return;
     default:;
     }
@@ -327,7 +327,7 @@ void ScriptInstance::SetFieldArrayValue<Utils::Variant>(ScriptArray const& array
 }
 
 template<>
-std::string ScriptInstance::GetFieldArrayValue(ScriptArray const& array, int32_t const* indices, size_t indicesSize)
+std::string ScriptInstance::array_field_value(ScriptArray const& array, int32_t const* indices, size_t indicesSize)
 {
     Coral::String string;
     field_array_value_internal(array, &string, indices, indicesSize);
@@ -337,7 +337,7 @@ std::string ScriptInstance::GetFieldArrayValue(ScriptArray const& array, int32_t
 }
 
 template<>
-Core::UUID ScriptInstance::GetFieldArrayValue(ScriptArray const& array, int32_t const* indices, size_t indicesSize)
+Core::UUID ScriptInstance::array_field_value(ScriptArray const& array, int32_t const* indices, size_t indicesSize)
 {
     // TR_PROFILE_FUNCTION();
     Coral::ManagedArray managedArray(array.Handle, array.Rank);
@@ -354,7 +354,7 @@ Core::UUID ScriptInstance::GetFieldArrayValue(ScriptArray const& array, int32_t 
 }
 
 template<>
-Utils::Variant ScriptInstance::GetFieldArrayValue(ScriptArray const& array, int32_t const* indices, size_t indicesSize)
+Utils::Variant ScriptInstance::array_field_value(ScriptArray const& array, int32_t const* indices, size_t indicesSize)
 {
     Coral::ManagedArray managedArray(array.Handle, array.Rank);
     switch (m_fields.at(array.FieldHandle).Type) {
@@ -389,9 +389,9 @@ Utils::Variant ScriptInstance::GetFieldArrayValue(ScriptArray const& array, int3
     case ScriptFieldType::Color:
         return managedArray.GetValue<glm::vec4>(indices, static_cast<int32_t>(indicesSize));
     case ScriptFieldType::String:
-        return GetFieldArrayValue<std::string>(array, indices, static_cast<int32_t>(indicesSize));
+        return array_field_value<std::string>(array, indices, static_cast<int32_t>(indicesSize));
     case ScriptFieldType::Entity:
-        return GetFieldArrayValue<Core::UUID>(array, indices, static_cast<int32_t>(indicesSize));
+        return array_field_value<Core::UUID>(array, indices, static_cast<int32_t>(indicesSize));
     default:;
     }
 
@@ -417,7 +417,7 @@ void ScriptInstance::resize_field_array_internal(ScriptArray& array, int32_t con
     array.Handle = managedArray.GetHandle();
 }
 
-int32_t ScriptInstance::GetFieldArrayLength(ScriptArray const& array, int dimension) const
+int32_t ScriptInstance::array_field_length(ScriptArray const& array, int dimension) const
 {
     Coral::ManagedArray managedArray(array.Handle, array.Rank);
     return managedArray.GetLength(dimension);
@@ -496,22 +496,22 @@ void ScriptInstance::copy_field_from(int32_t fieldHandle, Core::Shared<ScriptIns
         if (sourceArray.Rank > 1 || destArray.Rank > 1)
             return;
 
-        int32_t srcArrayLength = source->GetFieldArrayLength(sourceArray);
-        int32_t dstArrayLength = GetFieldArrayLength(destArray);
+        int32_t srcArrayLength = source->array_field_length(sourceArray);
+        int32_t dstArrayLength = array_field_length(destArray);
 
         if (srcArrayLength != dstArrayLength) {
-            ResizeFieldArray(destArray, srcArrayLength);
+            resize_array_field(destArray, srcArrayLength);
         }
 
         for (int32_t i = 0; i < srcArrayLength; i++) {
-            Utils::Variant value = source->GetFieldArrayValue<Utils::Variant>(sourceArray, i);
-            SetFieldArrayValue<Utils::Variant>(destArray, value, i);
+            Utils::Variant value = source->array_field_value<Utils::Variant>(sourceArray, i);
+            set_array_field_value<Utils::Variant>(destArray, value, i);
         }
 
         return;
     }
-    Utils::Variant value = source->GetFieldValue<Utils::Variant>(fieldHandle);
-    SetFieldValue(fieldHandle, value);
+    Utils::Variant value = source->field_value<Utils::Variant>(fieldHandle);
+    set_field_value(fieldHandle, value);
 }
 
 void ScriptInstance::copy_all_fields_from(Core::Shared<ScriptInstance> const& source)

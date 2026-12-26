@@ -28,7 +28,7 @@ enum class ScriptFieldType : uint8_t {
     Vector3,
     Color,
 
-    Entity
+    Entity,
 };
 
 }

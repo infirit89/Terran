@@ -60,19 +60,25 @@ namespace Terran::Script::detail {
 
 class ScriptEngine;
 
+// NOTE: for now only supports fields.
+// Properties are intentionally excluded,
+// as I really want to have them be read in the same order they're defined in the source .cs file
+// however that would involve reading the backing fields of a property and matching it against the
+// <_field_name_>k__BackingField pattern, which is an implementation detail of the compiler and thus
+// possible subject to change (although unlikely).
 class ScriptInstance final {
 public:
     ScriptInstance(ScriptEngine* script_engine, Coral::Type const& type, Core::UUID const& id);
     ~ScriptInstance();
 
     template<typename TValue>
-    void SetFieldValue(int32_t fieldHandle, TValue const& value) const
+    void set_field_value(int32_t fieldHandle, TValue const& value) const
     {
         set_field_value_internal(fieldHandle, (void*)(&value));
     }
 
     template<typename TReturn>
-    TReturn GetFieldValue(int32_t fieldHandle) const
+    TReturn field_value(int32_t fieldHandle) const
     {
         TReturn value;
         field_value_internal(fieldHandle, &value);
@@ -81,33 +87,33 @@ public:
 
     template<typename TValue, std::same_as<int32_t>... TIndices>
     requires indices_concept<TIndices...>
-    void SetFieldArrayValue(ScriptArray const& array, TValue const& value, TIndices... indices)
+    void set_array_field_value(ScriptArray const& array, TValue const& value, TIndices... indices)
     {
         constexpr size_t indicesSize = sizeof...(indices);
         int32_t indicesArray[indicesSize] { };
         AddToIndexArray<TIndices...>(indicesArray, std::forward<TIndices>(indices)..., std::make_index_sequence<indicesSize> { });
-        SetFieldArrayValue(array, value, indicesArray, indicesSize);
+        set_array_field_value(array, value, indicesArray, indicesSize);
     }
 
     template<typename TValue>
-    void SetFieldArrayValue(ScriptArray const& array, TValue const& value, int32_t const* indices, size_t indicesSize)
+    void set_array_field_value(ScriptArray const& array, TValue const& value, int32_t const* indices, size_t indicesSize)
     {
         set_field_array_value_internal(array, (void*)(&value), indices, indicesSize);
     }
 
     template<typename TReturn, std::same_as<int32_t>... TIndices>
     requires indices_concept<TIndices...>
-    TReturn GetFieldArrayValue(ScriptArray const& array, TIndices... indices)
+    TReturn array_field_value(ScriptArray const& array, TIndices... indices)
     {
         constexpr size_t indicesSize = sizeof...(indices);
         int32_t indicesArray[indicesSize] { };
         AddToIndexArray<TIndices...>(indicesArray, std::forward<TIndices>(indices)..., std::make_index_sequence<indicesSize> { });
 
-        return GetFieldArrayValue<TReturn>(array, indicesArray, indicesSize);
+        return array_field_value<TReturn>(array, indicesArray, indicesSize);
     }
 
     template<typename TReturn>
-    TReturn GetFieldArrayValue(ScriptArray const& array, int32_t const* indices, size_t indicesSize)
+    TReturn array_field_value(ScriptArray const& array, int32_t const* indices, size_t indicesSize)
     {
         TReturn value;
         field_array_value_internal(array, &value, indices, indicesSize);
@@ -116,7 +122,7 @@ public:
 
     template<std::same_as<int32_t>... TLengths>
     requires indices_concept<TLengths...>
-    void ResizeFieldArray(ScriptArray& array, TLengths... lengths)
+    void resize_array_field(ScriptArray& array, TLengths... lengths)
     {
         constexpr size_t lengthsSize = sizeof...(lengths);
         int32_t lengthsArray[lengthsSize] { };
@@ -127,7 +133,7 @@ public:
             resize_field_array_internal(array, lengthsArray[0]);
     }
 
-    int32_t GetFieldArrayLength(ScriptArray const& array, int dimension = 0) const;
+    int32_t array_field_length(ScriptArray const& array, int dimension = 0) const;
 
     ScriptField const& field(int32_t fieldHandle) const { return m_fields.at(fieldHandle); }
     ScriptArray script_array(int32_t fieldHandle);
@@ -166,39 +172,39 @@ private:
 };
 
 template<>
-void ScriptInstance::SetFieldValue<std::string>(int32_t fieldHandle, std::string const& value) const;
+void ScriptInstance::set_field_value<std::string>(int32_t fieldHandle, std::string const& value) const;
 
 template<>
-void ScriptInstance::SetFieldValue<Core::UUID>(int32_t fieldHandle, Core::UUID const& value) const;
+void ScriptInstance::set_field_value<Core::UUID>(int32_t fieldHandle, Core::UUID const& value) const;
 
 template<>
-void ScriptInstance::SetFieldValue<Utils::Variant>(int32_t fieldHandle, Utils::Variant const& value) const;
+void ScriptInstance::set_field_value<Utils::Variant>(int32_t fieldHandle, Utils::Variant const& value) const;
 
 template<>
-std::string ScriptInstance::GetFieldValue<std::string>(int32_t fieldHandle) const;
+std::string ScriptInstance::field_value<std::string>(int32_t fieldHandle) const;
 
 template<>
-Core::UUID ScriptInstance::GetFieldValue<Core::UUID>(int32_t fieldHandle) const;
+Core::UUID ScriptInstance::field_value<Core::UUID>(int32_t fieldHandle) const;
 
 template<>
-Utils::Variant ScriptInstance::GetFieldValue<Utils::Variant>(int32_t fieldHandle) const;
+Utils::Variant ScriptInstance::field_value<Utils::Variant>(int32_t fieldHandle) const;
 
 template<>
-void ScriptInstance::SetFieldArrayValue<std::string>(ScriptArray const& array, std::string const& value, int32_t const* indices, size_t indicesSize);
+void ScriptInstance::set_array_field_value<std::string>(ScriptArray const& array, std::string const& value, int32_t const* indices, size_t indicesSize);
 
 template<>
-void ScriptInstance::SetFieldArrayValue<Core::UUID>(ScriptArray const& array, Core::UUID const& value, int32_t const* indices, size_t indicesSize);
+void ScriptInstance::set_array_field_value<Core::UUID>(ScriptArray const& array, Core::UUID const& value, int32_t const* indices, size_t indicesSize);
 
 template<>
-void ScriptInstance::SetFieldArrayValue<Utils::Variant>(ScriptArray const& array, Utils::Variant const& value, int32_t const* indices, size_t indicesSize);
+void ScriptInstance::set_array_field_value<Utils::Variant>(ScriptArray const& array, Utils::Variant const& value, int32_t const* indices, size_t indicesSize);
 
 template<>
-std::string ScriptInstance::GetFieldArrayValue(ScriptArray const& array, int32_t const* indices, size_t indicesSize);
+std::string ScriptInstance::array_field_value(ScriptArray const& array, int32_t const* indices, size_t indicesSize);
 
 template<>
-Core::UUID ScriptInstance::GetFieldArrayValue(ScriptArray const& array, int32_t const* indices, size_t indicesSize);
+Core::UUID ScriptInstance::array_field_value(ScriptArray const& array, int32_t const* indices, size_t indicesSize);
 
 template<>
-Utils::Variant ScriptInstance::GetFieldArrayValue(ScriptArray const& array, int32_t const* indices, size_t indicesSize);
+Utils::Variant ScriptInstance::array_field_value(ScriptArray const& array, int32_t const* indices, size_t indicesSize);
 
 }
