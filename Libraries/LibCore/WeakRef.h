@@ -1,7 +1,7 @@
 #pragma once
 #include "RefPtr.h"
-#include <LibCore/RefCounted.h>
-#include <cstddef>
+#include "RefCounted.h"
+
 #include <type_traits>
 #include <utility>
 

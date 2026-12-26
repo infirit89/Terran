@@ -1,6 +1,7 @@
 #pragma once
 
 #include "DefaultDelete.h"
+#include "Memory.h"
 
 #include <atomic>
 #include <cstddef>

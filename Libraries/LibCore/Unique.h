@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include "Memory.h"
 #include "DefaultDelete.h"
 #include "Macros.h"
 

@@ -32,19 +32,19 @@ public:
 
     ~Input() = default;
 
-    constexpr bool key_pressed(Key key) const noexcept
+    bool key_pressed(Key key) const noexcept
     {
         auto const& inputState = m_keyStates.at(key);
         return !inputState.PreviousState
             && inputState.CurrentState;
     }
 
-    constexpr bool key_down(Key key) const noexcept
+    bool key_down(Key key) const noexcept
     {
         return m_keyStates.at(key).CurrentState;
     }
 
-    constexpr bool key_released(Key key) const noexcept
+    bool key_released(Key key) const noexcept
     {
         auto const& inputState = m_keyStates.at(key);
         return inputState.PreviousState

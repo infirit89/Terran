@@ -7,6 +7,7 @@
 #include <LibCore/Event.h>
 #include <LibCore/Layer.h>
 #include <LibCore/Log.h>
+#include <LibCore/Profiler.h>
 #include <LibCore/Result.h>
 #include <LibCore/Time.h>
 
@@ -20,7 +21,7 @@ namespace Window {
 // maybe consider using glfwpp???
 static Core::RawPtr<Core::EventDispatcher> s_event_dispatcher;
 WindowSystem::WindowSystem(Core::EventDispatcher& dispatcher)
-    : Core::Layer("WindowLayer", dispatcher)
+    : Core::Layer(WINDOW_SYSTEM, dispatcher)
 {
     s_event_dispatcher = &dispatcher;
 }
@@ -86,9 +87,11 @@ Core::Result<void> WindowSystem::on_dettach()
     return {};
 }
 
-void WindowSystem::update(Core::Time&)
+void WindowSystem::post_update()
 {
+    TR_PROFILE_FUNC();
     for (auto& [id, window] : m_windows) {
+        window->swap_buffers();
         window->poll_events();
     }
 

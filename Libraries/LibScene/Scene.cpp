@@ -8,6 +8,7 @@
 #include <LibCore/Math.h>
 #include <LibCore/Time.h>
 #include <LibCore/UUID.h>
+#include <LibCore/Profiler.h>
 
 #include <LibAsset/Asset.h>
 
@@ -121,7 +122,7 @@ void Scene::start_runtime()
 
     m_is_playing = true;
 
-    SceneStartSimulationEvent start_simulation_event;
+    SceneStartSimulationEvent start_simulation_event(this);
     m_event_dispatcher.trigger(start_simulation_event);
 }
 
@@ -132,12 +133,17 @@ void Scene::stop_runtime()
 
     m_is_playing = false;
 
-    SceneStopSimulationEvent stop_simulation_event;
+    SceneStopSimulationEvent stop_simulation_event(this);
     m_event_dispatcher.trigger(stop_simulation_event);
 }
 
-void Scene::update(Terran::Core::Time)
+void Scene::update(Terran::Core::Time frame_time)
 {
+    TR_PROFILE_FUNC();
+    // NOTE: the order of systems that get updated is based on their
+    // registration order
+    SceneUpdateEvent update_event(this, frame_time);
+    m_event_dispatcher.trigger(update_event);
     update_transform_hierarchy();
 }
 
@@ -146,7 +152,7 @@ Entity Scene::find_entity(Core::UUID const& uuid)
     if (m_entity_map.contains(uuid))
         return Entity(m_entity_map.at(uuid), this);
 
-    return {};
+    return { };
 }
 
 Entity Scene::find_entity(std::string_view name)
@@ -159,7 +165,7 @@ Entity Scene::find_entity(std::string_view name)
             return entity;
     }
 
-    return {};
+    return { };
 }
 
 Entity Scene::duplicate_entity(Entity source_entity, Entity parent)

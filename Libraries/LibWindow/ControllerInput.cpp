@@ -29,7 +29,7 @@ void ControllerInput::update()
         int buttonCount = 0;
         uint8_t const* buttons = glfwGetJoystickButtons(controllerIndex, &buttonCount);
 
-        for (size_t buttonIndex = 0; std::min((size_t)buttonCount, controller.m_buttonStates.size()); buttonIndex++) {
+        for (size_t buttonIndex = 0; buttonIndex < std::min((size_t)buttonCount, controller.m_buttonStates.size()); buttonIndex++) {
             auto& buttonState = controller.m_buttonStates[buttonIndex];
 
             buttonState.PreviousState = buttonState.PreviousState;

@@ -6,6 +6,7 @@
 #include "Application.h"
 #include "LibCore/Assert.h"
 #include "LibCore/Time.h"
+#include <LibCore/Profiler.h>
 #include <LibCore/Result.h>
 
 namespace Terran {
@@ -30,11 +31,6 @@ void Application::close()
     m_Running = false;
 }
 
-// void Application::dispatch_event(Terran::Core::Event& event)
-// {
-//     // TODO: Implement event dispatching system
-// }
-
 Terran::Core::Result<void> Application::run()
 {
     TR_ASSERT(!m_Instance->m_Running, "The application is already running");
@@ -48,6 +44,7 @@ Terran::Core::Result<void> Application::run()
     float lastFrameTime = 0.0f;
 
     while (m_Running) {
+        TR_PROFILE_SCOPE("MainUpdateLoop");
         // TODO: Re-enable profiling when system is stabilized
         // TR_PROFILE_FRAME("MainThread");
 
@@ -59,23 +56,27 @@ Terran::Core::Result<void> Application::run()
 
         Terran::Core::Time time(0.0f);
 
-        if (!m_Minimized) {
-            {
-                // TODO: Re-enable profiling scope
-                // TR_PROFILE_SCOPE("Layer::OnUpdate");
-                for (auto& layer : m_LayerStack)
-                    layer->update(time);
-            }
-
-            // TODO: Re-enable ImGui rendering when ImGui layer is restored
-            // m_ImGuiLayer->BeginFrame();
-            // {
-            //     TR_PROFILE_SCOPE("Layer::ImGuiRender");
-            //     for (Terran::Core::Layer* layer : m_Stack.GetLayers())
-            //         layer->ImGuiRender();
-            // }
-            // m_ImGuiLayer->EndFrame();
+        {
+            // TODO: Re-enable profiling scope
+            // TR_PROFILE_SCOPE("Layer::OnUpdate");
+            for (auto& layer : m_LayerStack)
+                layer->update(time);
         }
+
+        // TODO: Re-enable ImGui rendering when ImGui layer is restored
+        // m_ImGuiLayer->BeginFrame();
+        // {
+        //     TR_PROFILE_SCOPE("Layer::ImGuiRender");
+        //     for (Terran::Core::Layer* layer : m_Stack.GetLayers())
+        //         layer->ImGuiRender();
+        // }
+        // m_ImGuiLayer->EndFrame();
+
+        for (auto& layer : m_LayerStack) {
+            layer->post_update();
+        }
+
+        TR_PROFILE_MARK_FRAME();
     }
 
     for (auto const& hook : m_shutdownHooks) {
@@ -84,9 +85,8 @@ Terran::Core::Result<void> Application::run()
             return result;
     }
 
-    return {};
+    return { };
 }
-
 
 // void Application::DispatchEvent(Terran::Core::Event& event)
 // {
@@ -103,27 +103,6 @@ Terran::Core::Result<void> Application::run()
 //         layer->OnEvent(event);
 //     }
 // }
-
-// bool Application::OnWindowClose(WindowCloseEvent& e)
-// {
-//     m_Running = false;
-//     return false;
-// }
-
-// bool Application::OnWindowResize(WindowResizeEvent& e)
-// {
-//     if (e.GetWidth() == 0 || e.GetHeight() == 0) {
-//         m_Minimized = true;
-//         return false;
-//     }
-//
-//     m_Minimized = false;
-//
-//     Renderer::SetViewport(e.GetWidth(), e.GetHeight());
-//
-//     return false;
-// }
-//
 
 }
 

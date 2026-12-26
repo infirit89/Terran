@@ -11,13 +11,16 @@
 #include <LibCore/Result.h>
 #include <LibCore/SerializerExtensions.h>
 #include <LibCore/UUID.h>
+#include <LibCore/Assert.h>
 
 #include <LibAsset/Asset.h>
 #include <LibAsset/AssetImporter.h>
 
 #include <yaml-cpp/anchor.h>
+#include <yaml-cpp/emitter.h>
 #include <yaml-cpp/emittermanip.h>
 #include <yaml-cpp/node/detail/iterator_fwd.h>
+#include <yaml-cpp/null.h>
 #include <yaml-cpp/yaml.h>
 
 #include <glm/glm.hpp>
@@ -31,9 +34,11 @@ namespace Terran::World {
 
 static char const* const SerializerVersion = "tr-0.1";
 
-static void serialize_entity(YAML::Emitter& out, Entity entity)
+void SceneSerializer::serialize_entity(YAML::Emitter& out, Entity entity)
 {
-    TR_ASSERT(entity.has_component<TagComponent>(), "Can't serialize an entity that doesn't have a tag component");
+    if (!entity.has_component<TagComponent>()) {
+        TR_WARN(SCENE_SYSTEM, "Can't serialize an entity that doesn't have a tag component. Skipping entity.");
+    }
 
     out << YAML::BeginMap;
     out << YAML::Key << "Entity" << YAML::Value << entity.id();
@@ -47,9 +52,9 @@ static void serialize_entity(YAML::Emitter& out, Entity entity)
         auto const& transform_component = entity.transform();
         out << YAML::Key << "TransformComponent";
         out << YAML::BeginMap;
-        out << YAML::Key << "Position" << YAML::Value << Vec3ToYaml(transform_component.Position);
-        out << YAML::Key << "Scale" << YAML::Value << Vec3ToYaml(transform_component.Scale);
-        out << YAML::Key << "Rotation" << YAML::Value << Vec3ToYaml(transform_component.Rotation);
+        out << YAML::Key << "Position" << YAML::Value << transform_component.Position;
+        out << YAML::Key << "Scale" << YAML::Value << transform_component.Scale;
+        out << YAML::Key << "Rotation" << YAML::Value << transform_component.Rotation;
         out << YAML::EndMap;
     }
 
@@ -60,7 +65,7 @@ static void serialize_entity(YAML::Emitter& out, Entity entity)
         out << YAML::BeginMap;
 
         out << YAML::Key << "Children" << YAML::Value << YAML::BeginSeq;
-        for (auto child : relationship_component.Children)
+        for (auto const& child : relationship_component.Children)
             out << child;
         out << YAML::EndSeq;
 
@@ -72,6 +77,11 @@ static void serialize_entity(YAML::Emitter& out, Entity entity)
 
         out << YAML::EndMap;
     }
+
+    for (auto const& component_serializer : m_component_serializers) {
+        component_serializer->serialize(out, entity);
+    }
+
     out << YAML::EndMap;
 }
 
@@ -115,58 +125,65 @@ static YAML::const_iterator find_entity_node(YAML::Node const& scene, Terran::Co
     return scene.end();
 }
 
-static Entity deserialize_entity(YAML::Node const& data, YAML::Node const& scene, Core::RefPtr<Scene> deserializedScene)
+Entity SceneSerializer::deserialize_entity(
+    YAML::Node const& entity_description,
+    YAML::Node const& scene_description,
+    Core::RefPtr<Scene> scene)
 {
     try {
-        Core::UUID id = data["Entity"].as<Core::UUID>();
+        Core::UUID id = entity_description["Entity"].as<Core::UUID>();
         if (!id) {
             TR_ERROR(SCENE_SYSTEM, "Invalid id");
             TR_ASSERT(false, "Invalid id");
-            return {};
+            return { };
         }
 
-        if (Entity entity = deserializedScene->find_entity(id); entity)
+        if (Entity entity = scene->find_entity(id); entity)
             return entity;
 
-        auto tag_component_node = data["TagComponent"];
+        auto tag_component_node = entity_description["TagComponent"];
         if (!tag_component_node) {
             TR_ASSERT(false, "Invalid tag component");
-            return {};
+            return { };
         }
 
         std::string name = tag_component_node["Tag"].as<std::string>();
-        Entity deserialized_entity = deserializedScene->create_entity(name, id);
+        Entity entity = scene->create_entity(name, id);
 
-        if (auto transform_component_node = data["TransformComponent"]; transform_component_node) {
-            auto& transform_component = deserialized_entity.transform();
+        if (auto transform_component_node = entity_description["TransformComponent"]; transform_component_node) {
+            auto& transform_component = entity.transform();
             transform_component.Position = transform_component_node["Position"].as<glm::vec3>(glm::vec3(0.0f, 0.0f, 0.0f));
             transform_component.Rotation = transform_component_node["Rotation"].as<glm::vec3>(glm::vec3(0.0f, 0.0f, 0.0f));
             transform_component.Scale = transform_component_node["Scale"].as<glm::vec3>(glm::vec3(1.0f, 1.0f, 1.0f));
         }
 
-        if (auto relationship_component_node = data["RelationshipComponent"]; relationship_component_node) {
-            deserialized_entity.add_component<RelationshipComponent>();
+        if (auto relationship_component_node = entity_description["RelationshipComponent"]; relationship_component_node) {
+            entity.add_component<RelationshipComponent>();
             for (auto child_id_node : relationship_component_node["Children"]) {
                 Core::UUID deserialized_child_id = child_id_node.as<Core::UUID>();
-                Entity child = deserializedScene->find_entity(deserialized_child_id);
+                Entity child = scene->find_entity(deserialized_child_id);
 
                 if (child) {
-                    child.set_parent(deserialized_entity);
+                    child.set_parent(entity);
                     continue;
                 }
 
-                YAML::const_iterator child_node = find_entity_node(scene, deserialized_child_id);
-                if (child_node == scene.end()) {
+                YAML::const_iterator child_node = find_entity_node(scene_description, deserialized_child_id);
+                if (child_node == scene_description.end()) {
                     TR_WARN(SCENE_SYSTEM, "Entity {} references child entity with Id: {} could not be found! Child is skipped!", id, deserialized_child_id);
                 } else {
-                    child = deserialize_entity(*child_node, scene, deserializedScene);
+                    child = deserialize_entity(*child_node, scene_description, scene);
                 }
 
-                child.set_parent(deserialized_entity);
+                child.set_parent(entity);
             }
         }
 
-        return deserialized_entity;
+        for (auto const& component_serializer : m_component_serializers) {
+            component_serializer->deserialize(entity_description, entity, scene_description, scene);
+        }
+
+        return entity;
     } catch (YAML::InvalidNode const& ex) {
         TR_ERROR(TR_LOG_CORE, ex.what());
         return Entity();
@@ -187,14 +204,16 @@ Asset::AssetLoadResult SceneSerializer::load(Asset::AssetMetadata const& assetMe
     }
 
     Core::RefPtr<Scene> scene = m_scene_system.create_empty_scene();
+    auto scene_description = data["Entities"];
 
-    if (auto entities = data["Entities"]; entities) {
-        for (auto entity : entities) {
-            if (!deserialize_entity(entity, entities, scene))
-                return { Core::CreateShared<SceneSerializerError>(SceneSerializerError::Code::InvalidFormat) };
-        }
+    if (!scene_description) {
+        return scene;
     }
 
+    for (auto entity_description : scene_description) {
+        if (!deserialize_entity(entity_description, scene_description, scene))
+            return { Core::CreateShared<SceneSerializerError>(SceneSerializerError::Code::InvalidFormat) };
+    }
     return scene;
 }
 
