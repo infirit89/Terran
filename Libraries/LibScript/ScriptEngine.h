@@ -24,6 +24,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <functional>
+#include <queue>
 #include <span>
 #include <string>
 #include <string_view>
@@ -55,6 +56,7 @@ class ScriptEngine final : public Core::Layer {
 public:
     using script_instance_container_type = std::unordered_map<Core::UUID, std::unordered_map<Core::UUID, Core::Shared<ScriptInstance>>>;
     using ScriptTypeFilterFn = std::function<bool()>;
+    using internal_call_registration_fn = std::function<void(Coral::ManagedAssembly&)>;
 
     ScriptEngine(Core::EventDispatcher& event_dispatcher,
                  Core::RawPtr<World::SceneManager> scene_manager,
@@ -97,6 +99,10 @@ public:
             [](World::Entity entity) {
                 entity.remove_component<TComponent>();
             });
+    }
+
+    void register_internal_call(internal_call_registration_fn const& registration_fn) {
+        m_internal_call_registration_queue.push(registration_fn);
     }
 
     void const* create_entity_type_instance(Core::UUID const& id);
@@ -152,6 +158,8 @@ private:
     std::unordered_map<int32_t, has_component_delegate> m_has_component_type_delegate_map;
     std::unordered_map<int32_t, add_component_delegate> m_add_component_type_delegate_map;
     std::unordered_map<int32_t, remove_component_delegate> m_remove_component_type_delegate_map;
+
+    std::queue<internal_call_registration_fn> m_internal_call_registration_queue;
 
     friend class ScriptBindings;
     friend class LogBinding;

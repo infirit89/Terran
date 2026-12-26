@@ -492,6 +492,11 @@ void ScriptEngine::bind_internal_calls(Coral::ManagedAssembly& assembly)
     EntityBinding::bind(assembly, m_scene_manager, this);
     TagComponentBindings::bind(assembly, m_scene_manager);
     TransformComponentBindings::bind(assembly, m_scene_manager);
+
+    while(!m_internal_call_registration_queue.empty()) {
+        m_internal_call_registration_queue.front()(assembly);
+        m_internal_call_registration_queue.pop();
+    }
     assembly.UploadInternalCalls();
 }
 
